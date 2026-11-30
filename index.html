@@ -268,6 +268,17 @@ body{font-feature-settings:"cv11"}
               </a></div>
             </div>
           </fieldset>
+          <fieldset class="mg-grupo" id="firmware"><legend>Firmware</legend>
+            <div class="campos">
+              <p class="mg-rotulo mg-rotulo--info" id="fwTexto">Carregando</p>
+              <p class="mg-rotulo mg-rotulo--dica" id="fwDetalhe" hidden></p>
+              <div><button type="button" class="mg-botao" id="fwAtualizar" hidden>
+                <svg class="mg-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                <span id="fwRotulo">Atualizar</span>
+              </button></div>
+              <p class="mg-rotulo mg-rotulo--dica">O MegCentral baixa a versão publicada no painel web e só grava se a assinatura conferir. Se a versão nova não conectar ao MQTT em 10 min, ele volta sozinho para a anterior.</p>
+            </div>
+          </fieldset>
         </div>
       </section>
 
@@ -436,10 +447,13 @@ body{font-feature-settings:"cv11"}
   });
 
   var ROTAS={'GET /api/estado':'estado','GET /api/config':'config','POST /api/config':'config_salvar','POST /api/ligar':'ligar',
-             'POST /api/reiniciar':'reiniciar','GET /api/registro':'registro','POST /api/registro/limpar':'registro_limpar'};
+             'POST /api/reiniciar':'reiniciar','GET /api/registro':'registro','POST /api/registro/limpar':'registro_limpar',
+             'POST /api/ota':'ota'};
+  var fetchOriginal=window.fetch.bind(window);
   window.fetch=function(url,opcoes){
     opcoes=opcoes||{};
     var metodo=(opcoes.method||'GET').toUpperCase(),caminho=String(url).split('?')[0],op=ROTAS[metodo+' '+caminho];
+    if(caminho.indexOf('/api/')!==0)return fetchOriginal(url,opcoes);   // arquivos do proprio site (firmware/ultimo.json)
     if(!op)return Promise.reject(new Error('Rota sem ponte: '+caminho));
     return pronto.then(function(){
       if(online===false)return Promise.reject(new Error('MegCentral offline'));
@@ -564,6 +578,7 @@ function desenharEstado(e){
     ?'Computador ligado. As sessões do Claude neste computador abrem no navegador ou no aplicativo do celular, com as pastas originais.'
     :(pcEstado==='aguardando'?'Computador ligando. O Claude fica disponível depois que o Windows entrar na conta.':'Ligar o computador para continuar o trabalho no Claude.');
   $('rVersao').textContent='v'+e.versao;
+  desenharFirmware();
   $('rContagem').textContent='Atualizado às '+hora();
   if(aba==='painel'){
     if(e.pc.aguardando&&e.pc.estado!=='ok')rodape('info','Pacote mágico enviado · aguardando o computador');
@@ -576,6 +591,42 @@ function buscarEstado(){
   return fetch('/api/estado',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()})
   .then(desenharEstado).catch(function(){rodape('erro','Sem resposta do MegCentral · nova tentativa em 4 s')});
 }
+/* ---------- Firmware pelo painel web ---------- */
+// firmware/ultimo.json fica no proprio painel web (GitHub Pages); no painel local nao existe
+var fwDisponivel=null,fwEnviando=false;
+function buscarFirmware(){
+  return fetch('firmware/ultimo.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()})
+  .then(function(m){fwDisponivel=m&&m.versao?m:false}).catch(function(){fwDisponivel=false}).then(desenharFirmware);
+}
+function desenharFirmware(){
+  var e=ultimoEstado;if(!e)return;
+  var o=e.ota||{},t=$('fwTexto'),d=$('fwDetalhe'),b=$('fwAtualizar');
+  var andamento=o.fase==='manifesto'||o.fase==='baixando'||o.fase==='pronto';
+  var nova=!!(fwDisponivel&&fwDisponivel.versao!==e.versao);
+  if(o.fase==='manifesto')t.textContent='Conferindo a versão publicada';
+  else if(o.fase==='baixando')t.textContent='Baixando a v'+o.versao+' · '+o.pct+'%';
+  else if(o.fase==='pronto')t.textContent='v'+o.versao+' gravada · reiniciando';
+  else if(o.teste)t.textContent='v'+e.versao+' em teste · confirmada quando o MQTT conectar';
+  else if(nova)t.textContent='Versão nova publicada: v'+fwDisponivel.versao+' · instalada: v'+e.versao;
+  else if(fwDisponivel)t.textContent='Em dia: v'+e.versao;
+  else t.textContent='Instalada: v'+e.versao+' · a atualização é feita pelo painel web';
+  var det=o.fase==='falhou'?'Última tentativa falhou: '+o.msg:(o.aviso||'');
+  d.textContent=det;d.hidden=!det;
+  b.hidden=!nova||andamento||!!o.teste;b.disabled=fwEnviando;
+  if(nova)$('fwRotulo').textContent='Atualizar para v'+fwDisponivel.versao;
+}
+$('fwAtualizar').onclick=function(){
+  if(!fwDisponivel||!ultimoEstado)return;
+  if(!confirm('Atualizar o MegCentral da v'+ultimoEstado.versao+' para a v'+fwDisponivel.versao+'?\n\nEle reinicia sozinho em cerca de 1 min. Se a versão nova não conectar, volta para a atual.'))return;
+  fwEnviando=true;desenharFirmware();rodape('info','Pedindo a atualização');
+  fetch('/api/ota',{method:'POST'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.erro||('HTTP '+r.status))})})
+  .then(function(){rodape('info','Atualização iniciada · o progresso aparece em Firmware');return buscarEstado()})
+  .catch(function(err){rodape('erro','Atualização não iniciada: '+err.message)})
+  .then(function(){fwEnviando=false;desenharFirmware()});
+};
+setInterval(function(){if(!document.hidden)buscarFirmware()},600000);
+buscarFirmware();
+
 function agendar(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)buscarEstado()},4000)}
 $('btAtualizar').onclick=buscarEstado;
 
