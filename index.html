@@ -1,83 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script>
-/* ---- Ponte: fetch('/api/...') -> MQTT (pedido em <topico>/req, resposta em <topico>/resp/<id>) ---- */
-(function(){
-  var B={"host":"uf01a790.ala.eu-central-1.emqxsl.com","porta":8084,"caminho":"/mqtt","topico":"megcentral"};
-  var $=function(i){return document.getElementById(i)};
-  var cliente=null, cred=null, sessao=Math.random().toString(36).slice(2,10), seq=0, pendentes={}, online=null;
-  var prontoResolver, pronto=new Promise(function(r){prontoResolver=r});
-  var guardar=function(){try{return $('rLembrar').checked?localStorage:sessionStorage}catch(e){return null}};
-  try{var salvo=JSON.parse(localStorage.getItem('megcentral')||sessionStorage.getItem('megcentral')||'null')}catch(e){salvo=null}
-
-  function marcaOffline(){
-    var m=document.getElementById('tMarca');
-    if(m&&online===false){m.textContent='MegCentral offline';m.className='remoto__marca'}
-  }
-  function erro(t){$('rErro').textContent=t;$('rErro').hidden=!t;$('rConectar').disabled=false;$('rConectar').textContent='Conectar'}
-  function mostrarLogin(msg){$('remoto').hidden=false;erro(msg||'')}
-
-  function conectar(c){
-    if(cliente){try{cliente.end(true)}catch(e){}}
-    $('rConectar').disabled=true;$('rConectar').textContent='Conectando…';
-    cliente=mqtt.connect('wss://'+B.host+':'+B.porta+B.caminho,{username:c.bu,password:c.bs,clientId:'painel-'+sessao,reconnectPeriod:5000,connectTimeout:15000,clean:true});
-    cliente.on('connect',function(){
-      cliente.subscribe([B.topico+'/resp/+',B.topico+'/status'],{qos:0});
-      $('remoto').hidden=true;erro('');prontoResolver();
-    });
-    cliente.on('error',function(e){
-      var m=String(e&&e.message||e);
-      if(/auth|Not authorized|Bad user/i.test(m)){cliente.end(true);mostrarLogin('Usuário ou senha do broker recusados')}
-      else erro('Sem conexão com o broker: '+m);
-    });
-    cliente.on('message',function(topico,dados){
-      var txt=new TextDecoder().decode(dados);
-      if(topico===B.topico+'/status'){online=txt==='online';marcaOffline();return}
-      var id=topico.slice((B.topico+'/resp/').length),p=pendentes[id];
-      if(!p)return;
-      delete pendentes[id];clearTimeout(p.relogio);
-      var nl=txt.indexOf('\n'),status=parseInt(txt.slice(0,nl),10)||500,corpo=txt.slice(nl+1);
-      if(status===401&&p.op!=='ligar'){mostrarLogin('Usuário ou senha do painel incorretos')}
-      p.ok({ok:status<400,status:status,json:function(){return Promise.resolve(JSON.parse(corpo))},text:function(){return Promise.resolve(corpo)}});
-    });
-  }
-
-  $('remotoForm').addEventListener('submit',function(ev){
-    ev.preventDefault();
-    cred={bu:$('rBrokerUsuario').value.trim(),bs:$('rBrokerSenha').value,pu:$('rPainelUsuario').value.trim(),ps:$('rPainelSenha').value};
-    try{localStorage.removeItem('megcentral');sessionStorage.removeItem('megcentral')}catch(e){}
-    var g=guardar();try{g&&g.setItem('megcentral',JSON.stringify(cred))}catch(e){}
-    if(cliente&&cliente.connected){$('remoto').hidden=true;erro('');prontoResolver();return}
-    conectar(cred);
-  });
-
-  var ROTAS={'GET /api/estado':'estado','GET /api/config':'config','POST /api/config':'config_salvar','POST /api/ligar':'ligar',
-             'POST /api/reiniciar':'reiniciar','GET /api/registro':'registro','POST /api/registro/limpar':'registro_limpar'};
-  window.fetch=function(url,opcoes){
-    opcoes=opcoes||{};
-    var metodo=(opcoes.method||'GET').toUpperCase(),caminho=String(url).split('?')[0],op=ROTAS[metodo+' '+caminho];
-    if(!op)return Promise.reject(new Error('Rota sem ponte: '+caminho));
-    return pronto.then(function(){
-      if(online===false)return Promise.reject(new Error('MegCentral offline'));
-      return new Promise(function(ok,falha){
-        var id=sessao+'_'+(++seq);
-        var corpo=opcoes.body?String(opcoes.body):'';
-        pendentes[id]={ok:ok,op:op,relogio:setTimeout(function(){delete pendentes[id];falha(new Error('Sem resposta do MegCentral'))},20000)};
-        cliente.publish(B.topico+'/req',[id,op,cred.pu,cred.ps,corpo].join('\n'),{qos:0});
-      });
-    });
-  };
-
-  if(salvo&&salvo.bu){
-    $('rBrokerUsuario').value=salvo.bu;$('rPainelUsuario').value=salvo.pu||'';
-    $('rLembrar').checked=!!localStorage.getItem('megcentral');
-    cred=salvo;$('remoto').hidden=true;conectar(cred);
-  }
-})();
-</script>
 <script>if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -452,6 +375,83 @@ body{font-feature-settings:"cv11"}
   </footer>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+/* ---- Ponte: fetch('/api/...') -> MQTT (pedido em <topico>/req, resposta em <topico>/resp/<id>) ---- */
+(function(){
+  var B={"host":"uf01a790.ala.eu-central-1.emqxsl.com","porta":8084,"caminho":"/mqtt","topico":"megcentral"};
+  var $=function(i){return document.getElementById(i)};
+  var cliente=null, cred=null, sessao=Math.random().toString(36).slice(2,10), seq=0, pendentes={}, online=null;
+  var prontoResolver, pronto=new Promise(function(r){prontoResolver=r});
+  var guardar=function(){try{return $('rLembrar').checked?localStorage:sessionStorage}catch(e){return null}};
+  try{var salvo=JSON.parse(localStorage.getItem('megcentral')||sessionStorage.getItem('megcentral')||'null')}catch(e){salvo=null}
+
+  function marcaOffline(){
+    var m=document.getElementById('tMarca');
+    if(m&&online===false){m.textContent='MegCentral offline';m.className='remoto__marca'}
+  }
+  function erro(t){$('rErro').textContent=t;$('rErro').hidden=!t;$('rConectar').disabled=false;$('rConectar').textContent='Conectar'}
+  function mostrarLogin(msg){$('remoto').hidden=false;erro(msg||'')}
+
+  function conectar(c){
+    if(cliente){try{cliente.end(true)}catch(e){}}
+    $('rConectar').disabled=true;$('rConectar').textContent='Conectando…';
+    cliente=mqtt.connect('wss://'+B.host+':'+B.porta+B.caminho,{username:c.bu,password:c.bs,clientId:'painel-'+sessao,reconnectPeriod:5000,connectTimeout:15000,clean:true});
+    cliente.on('connect',function(){
+      cliente.subscribe([B.topico+'/resp/+',B.topico+'/status'],{qos:0});
+      $('remoto').hidden=true;erro('');prontoResolver();
+    });
+    cliente.on('error',function(e){
+      var m=String(e&&e.message||e);
+      if(/auth|Not authorized|Bad user/i.test(m)){cliente.end(true);mostrarLogin('Usuário ou senha do broker recusados')}
+      else erro('Sem conexão com o broker: '+m);
+    });
+    cliente.on('message',function(topico,dados){
+      var txt=new TextDecoder().decode(dados);
+      if(topico===B.topico+'/status'){online=txt==='online';marcaOffline();return}
+      var id=topico.slice((B.topico+'/resp/').length),p=pendentes[id];
+      if(!p)return;
+      delete pendentes[id];clearTimeout(p.relogio);
+      var nl=txt.indexOf('\n'),status=parseInt(txt.slice(0,nl),10)||500,corpo=txt.slice(nl+1);
+      if(status===401&&p.op!=='ligar'){mostrarLogin('Usuário ou senha do painel incorretos')}
+      p.ok({ok:status<400,status:status,json:function(){return Promise.resolve(JSON.parse(corpo))},text:function(){return Promise.resolve(corpo)}});
+    });
+  }
+
+  $('remotoForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    cred={bu:$('rBrokerUsuario').value.trim(),bs:$('rBrokerSenha').value,pu:$('rPainelUsuario').value.trim(),ps:$('rPainelSenha').value};
+    try{localStorage.removeItem('megcentral');sessionStorage.removeItem('megcentral')}catch(e){}
+    var g=guardar();try{g&&g.setItem('megcentral',JSON.stringify(cred))}catch(e){}
+    if(cliente&&cliente.connected){$('remoto').hidden=true;erro('');prontoResolver();return}
+    conectar(cred);
+  });
+
+  var ROTAS={'GET /api/estado':'estado','GET /api/config':'config','POST /api/config':'config_salvar','POST /api/ligar':'ligar',
+             'POST /api/reiniciar':'reiniciar','GET /api/registro':'registro','POST /api/registro/limpar':'registro_limpar'};
+  window.fetch=function(url,opcoes){
+    opcoes=opcoes||{};
+    var metodo=(opcoes.method||'GET').toUpperCase(),caminho=String(url).split('?')[0],op=ROTAS[metodo+' '+caminho];
+    if(!op)return Promise.reject(new Error('Rota sem ponte: '+caminho));
+    return pronto.then(function(){
+      if(online===false)return Promise.reject(new Error('MegCentral offline'));
+      return new Promise(function(ok,falha){
+        var id=sessao+'_'+(++seq);
+        var corpo=opcoes.body?String(opcoes.body):'';
+        pendentes[id]={ok:ok,op:op,relogio:setTimeout(function(){delete pendentes[id];falha(new Error('Sem resposta do MegCentral'))},20000)};
+        cliente.publish(B.topico+'/req',[id,op,cred.pu,cred.ps,corpo].join('\n'),{qos:0});
+      });
+    });
+  };
+
+  if(salvo&&salvo.bu){
+    $('rBrokerUsuario').value=salvo.bu;$('rPainelUsuario').value=salvo.pu||'';
+    $('rLembrar').checked=!!localStorage.getItem('megcentral');
+    cred=salvo;$('remoto').hidden=true;conectar(cred);
+  }
+})();
+</script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
