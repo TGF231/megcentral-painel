@@ -414,7 +414,14 @@ body{font-feature-settings:"cv11"}
       if(!p)return;
       delete pendentes[id];clearTimeout(p.relogio);
       var nl=txt.indexOf('\n'),status=parseInt(txt.slice(0,nl),10)||500,corpo=txt.slice(nl+1);
-      if(status===401&&p.op!=='ligar'){mostrarLogin('Usuário ou senha do painel incorretos')}
+      // Senha recusada: para de consultar ate um novo login (evita somar erros e ser bloqueado)
+      if(status===401){pronto=new Promise(function(r){prontoResolver=r});mostrarLogin('Usuário ou senha do painel incorretos')}
+      // Esta aba trocou a senha (ou o usuario) do painel: passa a usar os novos, sem pedir login
+      if(status===200&&p.op==='config_salvar'&&p.novos){
+        if(p.novos.ps)cred.ps=p.novos.ps;
+        if(p.novos.pu)cred.pu=p.novos.pu;
+        try{var g=localStorage.getItem('megcentral')?localStorage:sessionStorage;g.setItem('megcentral',JSON.stringify(cred))}catch(e){}
+      }
       p.ok({ok:status<400,status:status,json:function(){return Promise.resolve(JSON.parse(corpo))},text:function(){return Promise.resolve(corpo)}});
     });
   }
@@ -439,7 +446,9 @@ body{font-feature-settings:"cv11"}
       return new Promise(function(ok,falha){
         var id=sessao+'_'+(++seq);
         var corpo=opcoes.body?String(opcoes.body):'';
-        pendentes[id]={ok:ok,op:op,relogio:setTimeout(function(){delete pendentes[id];falha(new Error('Sem resposta do MegCentral'))},20000)};
+        var novos=null;
+        if(op==='config_salvar'){var f=new URLSearchParams(corpo);novos={ps:f.get('senha')||'',pu:(f.get('usuario')||'').trim()}}
+        pendentes[id]={ok:ok,op:op,novos:novos,relogio:setTimeout(function(){delete pendentes[id];falha(new Error('Sem resposta do MegCentral'))},20000)};
         cliente.publish(B.topico+'/req',[id,op,cred.pu,cred.ps,corpo].join('\n'),{qos:0});
       });
     });
