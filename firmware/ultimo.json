@@ -1,8 +1,8 @@
 {
-  "versao": "5.5",
-  "arquivo": "MegCentral-5.5.bin",
-  "tamanho": 1428288,
-  "sha256": "db35ac6f20b64f76abcb40135c88d5a4382921c5865f3f6b5c741a6e90200d93",
-  "assinatura": "MEUCIQDhTwdlsGJRYMnLsBu8RoBxSL8kh1zmh7LMXyQtBK+IOQIgMQxxrQbnrhhgSb+UtNnhYq6jCLbNKCKQZNNWe85kAkM=",
-  "publicado": "2026-11-30T05:39:45.584Z"
+  "versao": "5.6",
+  "arquivo": "MegCentral-5.6.bin",
+  "tamanho": 1427872,
+  "sha256": "c417fc8cef435434f38d0b155a7b0dcfd42b2844bab5deed71595ec6825f99cc",
+  "assinatura": "MEQCIA6HB/eKUnszkVIgRMMiDMblJ836f9Bk47jOKxlBH/8bAiBZeEMXYxlEeZ/FuFSc495/kCXLtRRrk/hr9jjdShAjLw==",
+  "publicado": "2026-11-30T05:56:45.491Z"
 }
