@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MegCentral · remoto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ---- Tokens MegUI (tokens.css) ---- */
+:root,[data-theme="claro"]{--megui-bg:#f4f6f8;--megui-surface:#ffffff;--megui-surface-2:#e9edf1;--megui-sunken:#fbfcfd;--megui-linha-alt:#f7f9fb;--megui-somente-leitura:#eff2f5;--megui-ink:#16202a;--megui-ink-2:#4a5a6a;--megui-ink-3:#5b6974;--megui-border:#d2dae2;--megui-border-2:#bac5d0;--megui-accent:#7d0e0e;--megui-accent-hover:#5c0a0a;--megui-accent-linha:#7d0e0e;--megui-accent-soft:#f3e8e3;--megui-on-accent:#ffffff;--megui-ok:#15803d;--megui-warn:#a16207;--megui-bad:#d92d20;--megui-info:#1565c0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--megui-bg:#0f1620;--megui-surface:#18212c;--megui-surface-2:#212c39;--megui-sunken:#131c25;--megui-linha-alt:#1c2632;--megui-somente-leitura:#222c38;--megui-ink:#e3e9ef;--megui-ink-2:#94a4b5;--megui-ink-3:#8796a9;--megui-border:#2b3745;--megui-border-2:#3a4857;--megui-accent:#7d0e0e;--megui-accent-hover:#9b1616;--megui-accent-linha:#dc4a42;--megui-accent-soft:#2e1a16;--megui-on-accent:#ffffff;--megui-ok:#4ade80;--megui-warn:#fbbf24;--megui-bad:#ff8a8a;--megui-info:#60a5fa;color-scheme:dark}}
+:root{--text-body:var(--megui-ink);--text-muted:var(--megui-ink-2);--text-hint:var(--megui-ink-3);--text-on-accent:var(--megui-on-accent);--surface-window:var(--megui-bg);--surface-panel:var(--megui-surface);--surface-strip:var(--megui-surface-2);--surface-field:var(--megui-sunken);--surface-row-alt:var(--megui-linha-alt);--surface-readonly:var(--megui-somente-leitura);--surface-selected:var(--megui-accent-soft);--line-grid:var(--megui-border);--line-control:var(--megui-border-2);--line-focus:var(--megui-accent-linha);--action-fill:var(--megui-accent);--action-fill-hover:var(--megui-accent-hover);--action-line:var(--megui-accent-linha);--status-ok:var(--megui-ok);--status-warn:var(--megui-warn);--status-bad:var(--megui-bad);--status-info:var(--megui-info);
+--megui-esp-meio:2px;--megui-esp-1:4px;--megui-esp-2:8px;--megui-esp-3:12px;--megui-esp-4:16px;--megui-esp-6:24px;--megui-esp-8:32px;--megui-raio:4px;--megui-normal-controle:28px;--megui-peso-normal:400;--megui-peso-forte:700;--megui-tipo-dica:11px;--megui-tipo-corpo:13px;--megui-tipo-corpo-altura:1.45;--megui-barra-titulo:32px;--megui-faixa-abas:32px;--megui-rodape:24px;--megui-aba-min:120px;--megui-aba-max:220px;--megui-acao-tamanho:40px;--megui-acao-reserva:64px;--megui-conteudo-max:1440px;--megui-toque-retrato:44px;--megui-mov-feedback:120ms;--megui-mov-easing:cubic-bezier(0.2,0,0,1);
+--megui-fonte-ui:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",sans-serif;--megui-fonte-mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){:root{--megui-mov-feedback:0ms}}
+
+/* ---- Componentes MegUI (bundle.css, recorte) ---- */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--surface-window);color:var(--text-body);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);line-height:var(--megui-tipo-corpo-altura);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:1px solid var(--line-focus);outline-offset:1px}
+[hidden]{display:none!important}
+.mg-icone{flex:0 0 auto;display:block}
+.mg-espaco{flex:1 1 auto}
+.mg-janela{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--surface-window);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo)}
+.mg-janela__conteudo{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--surface-panel)}
+.mg-janela__rolavel{flex:1 1 auto;min-height:0;overflow:auto}
+.mg-janela__rolavel--com-acao{padding-bottom:var(--megui-acao-reserva)}
+.mg-barra-titulo{height:var(--megui-barra-titulo);display:flex;align-items:center;gap:var(--megui-esp-3);padding:0 var(--megui-esp-2);background:var(--surface-strip);border-bottom:1px solid transparent;flex:0 0 auto;min-width:0}
+.mg-barra-titulo__app{font-weight:var(--megui-peso-forte);color:var(--text-body);white-space:nowrap}
+.mg-barra-titulo__marca{padding:var(--megui-esp-meio) var(--megui-esp-2);border-radius:var(--megui-raio);background:var(--line-grid);color:var(--text-body);font-size:var(--megui-tipo-dica);white-space:nowrap}
+.mg-barra-titulo__marca--aviso{padding:1px var(--megui-esp-2);background:transparent;color:var(--status-warn);border:1px solid var(--status-warn);font-weight:var(--megui-peso-forte)}
+.mg-barra-titulo__contexto{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mg-barra-titulo__informacao{font-family:var(--megui-fonte-mono);font-size:var(--megui-tipo-dica);color:var(--text-hint);white-space:nowrap}
+.mg-faixa-abas{height:var(--megui-faixa-abas);background:var(--surface-strip);border-bottom:1px solid var(--line-grid);display:flex;align-items:center;gap:2px;padding:0 var(--megui-esp-2);flex:0 0 auto}
+.mg-aba{display:flex;align-items:center;min-width:var(--megui-aba-min);max-width:var(--megui-aba-max);padding:4px 12px;background:transparent;color:var(--text-muted);font-weight:var(--megui-peso-normal);border:1px solid transparent;border-radius:var(--megui-raio);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);cursor:pointer}
+.mg-aba:hover{color:var(--text-body)}
+.mg-aba:focus-visible{outline:none;border-color:var(--line-focus)}
+.mg-aba[aria-selected="true"]{background:var(--line-grid);color:var(--text-body);font-weight:var(--megui-peso-forte)}
+.mg-barra-acoes{display:flex;align-items:center;gap:var(--megui-esp-2);padding:var(--megui-esp-3) var(--megui-esp-4);border-bottom:1px solid var(--line-grid);flex-wrap:wrap}
+.mg-barra-acoes__contagem{font-family:var(--megui-fonte-mono);font-size:var(--megui-tipo-dica);color:var(--text-hint);white-space:nowrap}
+.mg-botao{display:inline-flex;align-items:center;justify-content:center;gap:var(--megui-esp-2);min-height:var(--megui-normal-controle);padding:5px 13px;background:transparent;color:var(--text-muted);border:1px solid var(--line-control);border-radius:var(--megui-raio);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);font-weight:var(--megui-peso-normal);line-height:1.2;cursor:pointer;transition:background var(--megui-mov-feedback) var(--megui-mov-easing)}
+.mg-botao:hover:not(:disabled){background:var(--surface-strip);color:var(--text-body)}
+.mg-botao:active:not(:disabled){background:var(--line-grid)}
+.mg-botao:disabled{color:var(--text-hint);border-color:var(--line-grid);cursor:default}
+a.mg-botao{text-decoration:none}
+.mg-acao-primaria{position:absolute;right:var(--megui-esp-4);bottom:var(--megui-esp-4);display:flex;align-items:center;justify-content:flex-start;gap:var(--megui-esp-2);min-height:var(--megui-acao-tamanho);padding:10px var(--megui-esp-4);background:var(--action-fill);color:var(--text-on-accent);border:1px solid var(--action-fill-hover);border-radius:var(--megui-raio);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);font-weight:var(--megui-peso-forte);cursor:pointer;transition:background var(--megui-mov-feedback) var(--megui-mov-easing)}
+.mg-acao-primaria:hover:not(:disabled){background:var(--action-fill-hover)}
+.mg-acao-primaria:disabled{background:var(--line-control);color:var(--surface-window);border-color:var(--line-control);cursor:default}
+.mg-acao-primaria--retrato{right:var(--megui-esp-3);bottom:var(--megui-esp-3);left:var(--megui-esp-3);justify-content:center;min-height:var(--megui-toque-retrato);padding:12px var(--megui-esp-4)}
+.mg-lista{background:var(--surface-field);border:1px solid var(--line-control);border-radius:var(--megui-raio);overflow:hidden;font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo)}
+.mg-lista__item{display:flex;align-items:center;justify-content:space-between;gap:var(--megui-esp-3);padding:var(--megui-esp-2) var(--megui-esp-3);background:transparent;border-bottom:1px solid var(--line-grid)}
+.mg-lista__item:last-child{border-bottom:none}
+.mg-lista__texto{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mg-lista__rotulo{color:var(--text-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-lista__dica{color:var(--text-hint);font-size:var(--megui-tipo-dica);font-family:var(--megui-fonte-mono);overflow-wrap:anywhere}
+.mg-rotulo{margin:0;font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);color:var(--text-body)}
+.mg-rotulo--dica{color:var(--text-hint);font-size:var(--megui-tipo-dica)}
+.mg-rotulo--ok{color:var(--status-ok);font-weight:var(--megui-peso-forte)}
+.mg-rotulo--aviso{color:var(--status-warn)}
+.mg-rotulo--erro{color:var(--status-bad);font-weight:var(--megui-peso-forte)}
+.mg-rotulo--info{color:var(--text-muted)}
+.mg-campo{width:100%;min-height:var(--megui-normal-controle);padding:4px 7px;background:var(--surface-strip);color:var(--text-body);border:1px solid transparent;border-radius:var(--megui-raio);outline:none;font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo)}
+.mg-campo--mono{font-family:var(--megui-fonte-mono)}
+.mg-campo:hover:not(:disabled){border-color:var(--line-control)}
+.mg-campo:focus{border-color:var(--line-focus)}
+.mg-campo:disabled{background:transparent;color:var(--text-hint);border-color:var(--line-grid)}
+.mg-campo[aria-invalid="true"]{border-color:var(--status-bad)}
+.mg-caixa{position:relative;display:inline-flex;align-items:center;gap:7px;color:var(--text-muted);font-family:var(--megui-fonte-ui);font-size:var(--megui-tipo-corpo);cursor:pointer}
+.mg-caixa>input{position:absolute;left:0;opacity:0;width:14px;height:14px;margin:0;cursor:inherit}
+.mg-caixa__marca{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:0 0 14px;border-radius:3px;background:var(--surface-panel);border:1px solid var(--line-control);color:var(--text-on-accent)}
+.mg-caixa__marca svg{display:none}
+.mg-caixa:hover .mg-caixa__marca{border-color:var(--line-focus)}
+.mg-caixa>input:focus-visible+.mg-caixa__marca{outline:1px solid var(--line-focus);outline-offset:1px}
+.mg-caixa>input:checked+.mg-caixa__marca{background:var(--action-fill);border-color:var(--action-fill)}
+.mg-caixa>input:checked+.mg-caixa__marca svg{display:block}
+.mg-grupo{position:relative;margin:0;padding:var(--megui-esp-3);background:transparent;border:1px solid var(--line-grid);border-radius:var(--megui-raio);min-width:0}
+.mg-grupo>legend{padding:0 5px;margin-left:4px;color:var(--text-muted);font-weight:var(--megui-peso-forte)}
+.mg-rodape{height:var(--megui-rodape);display:flex;align-items:center;gap:var(--megui-esp-4);padding:0 var(--megui-esp-2);background:var(--surface-strip);border-top:1px solid var(--line-grid);font-size:var(--megui-tipo-dica);color:var(--text-muted);flex:0 0 auto;min-width:0}
+.mg-rodape__estado{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mg-rodape__ponto{width:6px;height:6px;flex:0 0 6px;border-radius:var(--megui-raio);background:var(--text-hint)}
+.mg-rodape__ponto--ok{background:var(--status-ok)}
+.mg-rodape__ponto--aviso{background:var(--status-warn)}
+.mg-rodape__ponto--erro{background:var(--status-bad)}
+.mg-rodape__ponto--info{background:var(--status-info)}
+.mg-rodape__contagem{font-family:var(--megui-fonte-mono);white-space:nowrap}
+.mg-rodape__versao{font-family:var(--megui-fonte-mono);color:var(--text-hint);white-space:nowrap}
+
+/* ---- Layout desta tela (somente tokens) ---- */
+.conteudo{max-width:var(--megui-conteudo-max);padding:var(--megui-esp-4);display:grid;gap:var(--megui-esp-4)}
+.grade{display:grid;gap:var(--megui-esp-4);grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.url{margin:0;padding:4px 7px;background:var(--surface-readonly);border-radius:var(--megui-raio);font-family:var(--megui-fonte-mono);color:var(--text-body);overflow-wrap:anywhere;user-select:all}
+.campos{display:grid;gap:var(--megui-esp-3)}
+.campo{display:grid;gap:var(--megui-esp-1)}
+.campo>label{color:var(--text-muted)}
+.estado{display:flex;align-items:center;gap:var(--megui-esp-2);flex:0 0 auto;white-space:nowrap}
+.mono{font-family:var(--megui-fonte-mono);overflow-wrap:anywhere}
+.led{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:var(--surface-strip);border:1px solid var(--line-grid)}
+.led--vermelho{background:#ff2a2a;border-color:#ff2a2a}
+.led--laranja{background:#ff7a1a;border-color:#ff7a1a}
+.led--amarelo{background:#ffc21a;border-color:#ffc21a}
+.led--verde{background:#22c55e;border-color:#22c55e}
+.led--azul{background:#2f7bff;border-color:#2f7bff}
+.led--anil{background:#5b3dff;border-color:#5b3dff}
+.led--violeta{background:#c13cf0;border-color:#c13cf0}
+.led--pisca{animation:pisca 0.8s steps(1) infinite}
+@keyframes pisca{50%{opacity:0.15}}
+@media (prefers-reduced-motion:reduce){.led--pisca{animation:none;outline:2px solid currentColor;outline-offset:1px}}
+.fita{display:flex;gap:var(--megui-esp-2);align-items:center}
+.mg-rotulo--secao{margin:0;font-size:var(--megui-tipo-dica);font-weight:var(--megui-peso-forte);letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
+.grupo-leds{display:grid;gap:var(--megui-esp-2)}
+/* Desenho da montagem: fita a esquerda, ESP32 a direita, LED 1 colado na placa */
+.diagrama{display:grid;gap:var(--megui-esp-2);padding:var(--megui-esp-4);background:var(--surface-field);border:1px solid var(--line-grid);border-radius:var(--megui-raio);overflow-x:auto}
+.diagrama__linha{display:flex;align-items:center;justify-content:center;min-width:max-content}
+.diagrama__fita{display:flex;gap:var(--megui-esp-2);padding:var(--megui-esp-2) var(--megui-esp-3);background:var(--surface-strip);border:1px solid var(--line-control);border-radius:var(--megui-raio)}
+.diagrama__fio{width:var(--megui-esp-6);height:2px;background:var(--line-control)}
+.diagrama__led,.diagrama__placa{display:flex;flex-direction:column;align-items:center;gap:var(--megui-esp-1);font-family:var(--megui-fonte-mono);font-size:var(--megui-tipo-dica);color:var(--text-hint)}
+.diagrama__led .led{width:18px;height:18px;flex-basis:18px}
+.diagrama__placa{padding:var(--megui-esp-2) var(--megui-esp-3);min-width:72px;background:var(--surface-panel);border:1px solid var(--line-control);border-radius:var(--megui-raio)}
+.diagrama__placa .led{width:14px;height:14px;flex-basis:14px}
+.diagrama__placa b{font-family:var(--megui-fonte-ui);font-weight:var(--megui-peso-forte);color:var(--text-body)}
+.diagrama__legenda{text-align:center;font-size:var(--megui-tipo-dica);color:var(--text-hint)}
+.led--arcoiris{background:conic-gradient(#ff2a2a,#ff7a1a,#ffc21a,#22c55e,#2f7bff,#5b3dff,#c13cf0,#ff2a2a);border-color:var(--line-control)}
+.legenda{margin:0;display:grid;grid-template-columns:auto 1fr;gap:var(--megui-esp-1) var(--megui-esp-3);align-items:center;color:var(--text-muted)}
+.legenda dt{display:flex;align-items:center;gap:var(--megui-esp-2);color:var(--text-body)}
+.legenda dd{margin:0}
+.registro{margin:0;padding:var(--megui-esp-3);background:var(--surface-readonly);border:1px solid var(--line-grid);border-radius:var(--megui-raio);font-family:var(--megui-fonte-mono);font-size:var(--megui-tipo-dica);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  .diagrama{padding:var(--megui-esp-3)}
+  .diagrama__fita{padding:var(--megui-esp-2);gap:var(--megui-esp-1)}
+  .diagrama__fio{width:var(--megui-esp-3)}
+  .diagrama__placa{min-width:0}
+  .mg-aba{min-width:0;flex:1 1 0;justify-content:center;padding:4px var(--megui-esp-2)}
+  .mg-campo,.mg-botao{min-height:var(--megui-toque-retrato)}
+  .mg-barra-titulo__informacao{display:none}
+  .conteudo{padding:var(--megui-esp-3)}
+  .mg-rodape__contagem{display:none}
+}
+
+/* ---- Acabamento: a mesma linguagem da pagina inicial (megstation.com) e do MeUsMe ----
+   Neutros do Atlassian, cartoes com fundo, titulo dentro e cantos de 12px, botoes em
+   pilula que sobem ao passar o ponteiro, a acao principal com brilho e um fio de luz em
+   cima, e um movimento so. A cor principal continua #7D0E0E. */
+:root,[data-theme="claro"]{--megui-bg:#f8f8f8;--megui-surface:#ffffff;--megui-surface-2:#f0f1f2;--megui-sunken:#f8f8f8;--megui-linha-alt:#fafafa;--megui-somente-leitura:#f0f1f2;--megui-ink:#292a2e;--megui-ink-2:#505258;--megui-ink-3:#6b6e76;--megui-border:#dddee1;--megui-border-2:#b7b9be;--megui-accent-soft:#f6e7e7;
+  --sombra-leve:0 1px 1px #1e1f2140,0 0 1px #1e1f214f;--sombra-janela:0 8px 12px #1e1f2126,0 0 1px #1e1f214f}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--megui-bg:#1f1f21;--megui-surface:#242528;--megui-surface-2:#2b2c2f;--megui-sunken:#2b2c2f;--megui-linha-alt:#222326;--megui-somente-leitura:#2b2c2f;--megui-ink:#cecfd2;--megui-ink-2:#a9abaf;--megui-ink-3:#96999e;--megui-border:#37383b;--megui-border-2:#4b4d52;--megui-accent-linha:#ec6b69;--megui-accent-soft:#3a1a1a;
+  --sombra-leve:0 1px 1px #01040480,0 0 1px #01040480;--sombra-janela:0 0 0 1px #bdbdbd1f,0 8px 12px #0104045c,0 0 1px 1px #01040480}}
+:root{--megui-fonte-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--megui-fonte-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",monospace;
+  --megui-tipo-corpo:14px;--megui-tipo-dica:12px;--megui-normal-controle:36px;--megui-acao-tamanho:48px;--megui-acao-reserva:88px;
+  --raio-cartao:12px;--raio-campo:8px;--pilula:999px;--brilho:rgba(125,14,14,0.55);--mov:220ms cubic-bezier(0.2,0.7,0.2,1)}
+body{font-feature-settings:"cv11"}
+.mg-janela__conteudo{background:var(--surface-window)}
+.mg-barra-titulo{height:44px;padding:0 var(--megui-esp-4);background:var(--surface-window)}
+.mg-barra-titulo__app{font-size:15px;letter-spacing:-0.02em}
+.mg-barra-titulo__marca{padding:3px 10px;border-radius:var(--pilula);background:var(--surface-strip);border:1px solid var(--line-grid);box-shadow:var(--sombra-leve)}
+.mg-barra-titulo__marca--aviso{border-radius:var(--pilula)}
+.mg-faixa-abas{height:auto;padding:var(--megui-esp-1) var(--megui-esp-4) var(--megui-esp-3);gap:var(--megui-esp-1);background:var(--surface-window)}
+.mg-aba{min-height:36px;padding:6px 16px;border-radius:var(--pilula);transition:background var(--mov),color var(--mov)}
+.mg-aba[aria-selected="true"]{background:var(--surface-strip);border-color:var(--line-grid);box-shadow:var(--sombra-leve)}
+.mg-barra-acoes{padding:var(--megui-esp-3) var(--megui-esp-4) 0;border-bottom:0}
+.conteudo{padding:var(--megui-esp-4)}
+.mg-grupo{padding:20px;background:var(--surface-panel);border-radius:var(--raio-cartao);box-shadow:var(--sombra-leve)}
+.mg-grupo>legend{float:left;width:100%;padding:0;margin:0 0 var(--megui-esp-3);color:var(--text-body);font-weight:var(--megui-peso-forte)}
+.mg-grupo>legend+*{clear:both}
+.mg-lista{background:var(--surface-panel);border-color:var(--line-grid);border-radius:var(--raio-cartao);box-shadow:var(--sombra-leve)}
+.mg-lista__item{padding:var(--megui-esp-3) 20px}
+.mg-botao{min-height:36px;padding:0 16px;background:var(--surface-panel);color:var(--text-body);border-color:var(--line-grid);border-radius:var(--pilula);box-shadow:var(--sombra-leve);font-weight:500;transition:transform var(--mov),border-color var(--mov),background var(--mov),box-shadow var(--mov)}
+.mg-acao-primaria{right:20px;bottom:20px;padding:0 22px;border-radius:var(--pilula);border-color:#9b1616;box-shadow:0 14px 34px -10px var(--brilho),inset 0 1px 0 rgba(255,255,255,0.18);transition:transform var(--mov),background var(--mov),box-shadow var(--mov)}
+.mg-acao-primaria:disabled{box-shadow:none}
+.mg-campo{min-height:36px;padding:6px 10px;border-radius:var(--raio-campo)}
+.mg-caixa__marca{border-radius:4px}
+.url,.registro{border-radius:var(--raio-campo)}
+.mg-rodape{height:28px;padding:0 var(--megui-esp-4);background:var(--surface-window)}
+@media (hover:hover){
+  .mg-botao:hover:not(:disabled){transform:translateY(-2px);background:var(--surface-panel);border-color:var(--line-control)}
+  .mg-acao-primaria:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 18px 40px -10px var(--brilho),inset 0 1px 0 rgba(255,255,255,0.22)}
+}
+@media (prefers-reduced-motion:reduce){.mg-botao,.mg-acao-primaria,.mg-aba{transition:none}.mg-botao:hover,.mg-acao-primaria:hover{transform:none!important}}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  .mg-faixa-abas{padding:var(--megui-esp-1) var(--megui-esp-3) var(--megui-esp-2)}
+  .mg-aba{padding:6px 6px;font-size:13px}
+  .conteudo{padding:var(--megui-esp-3)}
+  .mg-acao-primaria--retrato{right:var(--megui-esp-3);left:var(--megui-esp-3);bottom:var(--megui-esp-3)}
+}
+
+/* ---- Painel remoto: tela de login (somente tokens MegUI) ---- */
+.remoto{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:var(--megui-esp-4);background:var(--surface-window)}
+.remoto[hidden]{display:none}
+.remoto__caixa{width:100%;max-width:420px;display:grid;gap:var(--megui-esp-4);padding:var(--megui-esp-6);background:var(--surface-panel);border:1px solid var(--line-control);border-radius:var(--megui-raio)}
+.remoto__titulo{margin:0;font-size:var(--megui-tipo-titulo);font-weight:var(--megui-peso-forte)}
+.remoto__botao{min-height:var(--megui-acao-tamanho);background:var(--action-fill);color:var(--text-on-accent);border:1px solid var(--action-fill-hover);border-radius:var(--megui-raio);font:inherit;font-weight:var(--megui-peso-forte);cursor:pointer}
+.remoto__botao:disabled{background:var(--line-control);border-color:var(--line-control);color:var(--surface-window);cursor:default}
+.remoto__marca{padding:var(--megui-esp-meio) var(--megui-esp-2);border-radius:var(--megui-raio);font-size:var(--megui-tipo-dica);border:1px solid var(--status-warn);color:var(--status-warn);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="remoto" id="remoto" role="dialog" aria-modal="true" aria-labelledby="remotoTitulo">
+  <form class="remoto__caixa" id="remotoForm" autocomplete="on">
+    <h1 class="remoto__titulo" id="remotoTitulo">MegCentral · acesso remoto</h1>
+    <p class="mg-rotulo mg-rotulo--info">Conexão pelo broker MQTT, sem abrir portas em casa. São duas credenciais: a do broker e a do painel.</p>
+    <fieldset class="mg-grupo"><legend>Broker (EMQX)</legend><div class="campos">
+      <div class="campo"><label for="rBrokerUsuario">Usuário</label><input class="mg-campo mg-campo--mono" id="rBrokerUsuario" autocomplete="username" required></div>
+      <div class="campo"><label for="rBrokerSenha">Senha</label><input class="mg-campo mg-campo--mono" id="rBrokerSenha" type="password" autocomplete="current-password" required></div>
+    </div></fieldset>
+    <fieldset class="mg-grupo"><legend>Painel</legend><div class="campos">
+      <div class="campo"><label for="rPainelUsuario">Usuário</label><input class="mg-campo mg-campo--mono" id="rPainelUsuario" required></div>
+      <div class="campo"><label for="rPainelSenha">Senha</label><input class="mg-campo mg-campo--mono" id="rPainelSenha" type="password" required></div>
+    </div></fieldset>
+    <label class="mg-caixa"><input type="checkbox" id="rLembrar"><span class="mg-caixa__marca"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Lembrar neste navegador</label>
+    <p class="mg-rotulo mg-rotulo--erro" id="rErro" hidden></p>
+    <button type="submit" class="remoto__botao" id="rConectar">Conectar</button>
+    <p class="mg-rotulo mg-rotulo--dica">Sem "lembrar", as credenciais somem ao fechar a aba. Não use em computador de terceiros.</p>
+  </form>
+</div>
+
+<div class="mg-janela">
+  <header class="mg-barra-titulo">
+    <span class="mg-barra-titulo__app">MegCentral</span>
+    <span class="mg-barra-titulo__marca" id="tMarca">MegCentral</span>
+    <span class="mg-barra-titulo__contexto" id="tContexto">Conectando</span>
+    <span class="mg-espaco"></span>
+    <span class="mg-barra-titulo__informacao" id="tInfo"></span>
+  </header>
+
+  <nav class="mg-faixa-abas" role="tablist" aria-label="Contextos">
+    <div class="mg-aba" role="tab" id="abaPainel" aria-selected="true" tabindex="0" aria-controls="painel">Painel</div>
+    <div class="mg-aba" role="tab" id="abaConfig" aria-selected="false" tabindex="-1" aria-controls="config">Configuração</div>
+    <div class="mg-aba" role="tab" id="abaRegistro" aria-selected="false" tabindex="-1" aria-controls="registro">Registro</div>
+  </nav>
+
+  <main class="mg-janela__conteudo">
+    <div class="mg-janela__rolavel mg-janela__rolavel--com-acao">
+
+      <!-- ===== Painel ===== -->
+      <section id="painel" role="tabpanel" aria-labelledby="abaPainel">
+        <div class="mg-barra-acoes">
+          <button type="button" class="mg-botao" id="btAtualizar">
+            <svg class="mg-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            <span>Atualizar estado</span>
+          </button>
+          <span class="mg-espaco"></span>
+          <span class="mg-barra-acoes__contagem" id="pContagem">1 + 8 LEDs</span>
+        </div>
+        <div class="conteudo">
+          <div class="grupo-leds"><p class="mg-rotulo--secao">Montagem</p><div class="diagrama" id="diagrama" role="img" aria-label="Fita de 8 LEDs à esquerda do ESP32; o LED 1 fica ao lado da placa"></div></div>
+          <div class="grupo-leds"><p class="mg-rotulo--secao">LED da placa</p><div class="mg-lista" id="tabPlaca"></div></div>
+          <div class="grupo-leds"><p class="mg-rotulo--secao">Fita de LED</p><div class="mg-lista" id="tabFita"></div></div>
+          <fieldset class="mg-grupo"><legend>O que cada cor quer dizer</legend>
+            <dl class="legenda">
+              <dt><span class="led led--verde"></span>Verde</dt><dd>Funcionando</dd>
+              <dt><span class="led led--amarelo"></span>Amarelo</dt><dd>Verificando, aguardando a primeira resposta</dd>
+              <dt><span class="led led--laranja"></span>Laranja</dt><dd>Funciona, com ressalva: sinal fraco, pouca memória, nova tentativa marcada</dd>
+              <dt><span class="led led--vermelho"></span>Vermelho</dt><dd>Falhou</dd>
+              <dt><span class="led led--azul"></span>Azul</dt><dd>Ação em andamento: conectando, ligando o PC, gravando o DNS</dd>
+              <dt><span class="led led--anil"></span>Anil</dt><dd>Desligado ou desativado de propósito</dd>
+              <dt><span class="led led--violeta"></span>Violeta</dt><dd>Pede atenção ao MegCentral: modo configuração, senha redefinida, reiniciou por falha</dd>
+            </dl>
+            <p class="mg-rotulo mg-rotulo--dica">O LED da placa mostra o próprio MegCentral. Na fita, da esquerda para a direita, os LEDs 1 a 7 seguem o caminho até o PC: o primeiro que não estiver verde mostra onde quebrou. Piscando, a ação ainda está acontecendo. O LED 8 mostra a conexão MQTT (arco-íris com o MQTT desligado).</p>
+          </fieldset>
+          <fieldset class="mg-grupo" id="central"><legend>Central de desenvolvimento</legend>
+            <div class="campos">
+              <p class="mg-rotulo mg-rotulo--info" id="centralTexto">Ligar o computador para continuar o trabalho no Claude.</p>
+              <div><a class="mg-botao" id="centralAbrir" href="https://claude.ai/code" target="_blank" rel="noopener" hidden>
+                <svg class="mg-icone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+                <span>Abrir no Claude</span>
+              </a></div>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- ===== Configuracao ===== -->
+      <section id="config" role="tabpanel" aria-labelledby="abaConfig" hidden>
+        <div class="mg-barra-acoes">
+          <button type="button" class="mg-botao" id="btDescartar">Descartar alterações</button>
+          <button type="button" class="mg-botao" id="btReiniciar">Reiniciar MegCentral</button>
+          <span class="mg-espaco"></span>
+          <span class="mg-barra-acoes__contagem" id="cContagem">0 alterações</span>
+        </div>
+        <form id="form" class="conteudo" autocomplete="off" novalidate>
+          <div class="grade">
+            <fieldset class="mg-grupo"><legend>Rede Wi-Fi</legend>
+              <div class="campos">
+                <div class="campo"><label for="ssid">Nome da rede</label><input class="mg-campo" id="ssid" name="ssid" maxlength="32"></div>
+                <div class="campo"><label for="wifi_senha">Senha da rede</label><input class="mg-campo" id="wifi_senha" name="wifi_senha" type="password" maxlength="64" placeholder="Mantida se ficar em branco"></div>
+                <p class="mg-rotulo mg-rotulo--dica">Alterar a rede reinicia o MegCentral. Rede de 2,4 GHz.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo"><legend>Acesso ao painel</legend>
+              <div class="campos">
+                <div class="campo"><label for="usuario">Usuário</label><input class="mg-campo" id="usuario" name="usuario" maxlength="32"></div>
+                <div class="campo"><label for="senha">Senha</label><input class="mg-campo" id="senha" name="senha" type="password" maxlength="64" placeholder="Mantida se ficar em branco"></div>
+                <p class="mg-rotulo mg-rotulo--dica">Após trocar a senha, o navegador pede o login de novo. Senha esquecida: apertar RST 3 vezes seguidas; a fita pisca branco e a senha volta à de recuperação (ver o guia do projeto).</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo"><legend>Computador</legend>
+              <div class="campos">
+                <div class="campo"><label for="mac">Endereço MAC da placa de rede</label><input class="mg-campo mg-campo--mono" id="mac" name="mac" maxlength="17" placeholder="30-C5-99-33-84-93"></div>
+                <div class="campo"><label for="pc_ip">IPv4 do computador</label><input class="mg-campo mg-campo--mono" id="pc_ip" name="pc_ip" maxlength="15" placeholder="192.168.1.10"></div>
+                <p class="mg-rotulo mg-rotulo--dica">O IPv4 serve para o ping que indica se o computador está ligado.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo"><legend>Verificação de DNS</legend>
+              <div class="campos">
+                <label class="mg-caixa"><input type="checkbox" id="host_ativo" name="host_ativo"><span class="mg-caixa__marca"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Conferir se o nome aponta para este MegCentral</label>
+                <div class="campo"><label for="host_nome">Nome</label><input class="mg-campo mg-campo--mono" id="host_nome" name="host_nome" maxlength="63" placeholder="pc"></div>
+                <div class="campo"><label for="host_dominio">Domínio</label><input class="mg-campo mg-campo--mono" id="host_dominio" name="host_dominio" maxlength="253" placeholder="megstation.com"></div>
+                <p class="mg-rotulo mg-rotulo--dica">A cada 5 min o MegCentral consulta o AAAA do nome e compara com o próprio IPv6 (LED 5 da fita). Ele só confere: o registro é mantido fora daqui.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo" id="grupoAtalho"><legend>Atalho sem senha</legend>
+              <div class="campos">
+                <label class="mg-caixa"><input type="checkbox" id="atalho_ativo" name="atalho_ativo"><span class="mg-caixa__marca"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Ligar o PC ao abrir o endereço</label>
+                <div class="campo"><label for="atalho_porta">Porta</label><input class="mg-campo mg-campo--mono" id="atalho_porta" name="atalho_porta" type="number" min="1024" max="65535" step="1"></div>
+                <div class="campo"><span class="mg-rotulo mg-rotulo--info">Endereço completo</span><p class="url" id="atalho_url"></p></div>
+                <p class="mg-rotulo mg-rotulo--dica">O caminho é usuário-senha do painel. Na senha, # vira %23 e @ vira %40. Liberar esta porta no firewall IPv6 do roteador.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo"><legend>MQTT (acesso de fora de casa)</legend>
+              <div class="campos">
+                <label class="mg-caixa"><input type="checkbox" id="mqtt_ativo" name="mqtt_ativo"><span class="mg-caixa__marca"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Conectar ao broker MQTT</label>
+                <div class="campo"><label for="mqtt_host">Servidor</label><input class="mg-campo mg-campo--mono" id="mqtt_host" name="mqtt_host" maxlength="128" placeholder="xxxxxxxx.s1.eu.hivemq.cloud"></div>
+                <div class="campo"><label for="mqtt_porta">Porta (TLS)</label><input class="mg-campo mg-campo--mono" id="mqtt_porta" name="mqtt_porta" type="number" min="1" max="65535" step="1"></div>
+                <div class="campo"><label for="mqtt_usuario">Usuário</label><input class="mg-campo mg-campo--mono" id="mqtt_usuario" name="mqtt_usuario" maxlength="64" autocomplete="off"></div>
+                <div class="campo"><label for="mqtt_senha">Senha</label><input class="mg-campo mg-campo--mono" id="mqtt_senha" name="mqtt_senha" type="password" maxlength="128" autocomplete="new-password" placeholder="Mantida se ficar em branco"></div>
+                <div class="campo"><label for="mqtt_topico">Tópico base</label><input class="mg-campo mg-campo--mono" id="mqtt_topico" name="mqtt_topico" maxlength="64" placeholder="megcentral"></div>
+                <p class="mg-rotulo mg-rotulo--dica">O MegCentral conecta para fora, por TLS, e escuta <span class="mono">&lt;tópico&gt;/cmd</span>: a mensagem <span class="mono">ligar</span> manda o pacote mágico. O estado sai em <span class="mono">&lt;tópico&gt;/estado</span> e a presença em <span class="mono">&lt;tópico&gt;/status</span>. LED 8 da fita: verde conectado.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="mg-grupo"><legend>Fita de LED</legend>
+              <div class="campos">
+                <label class="mg-caixa"><input type="checkbox" id="leds_ligados" name="leds_ligados"><span class="mg-caixa__marca"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Fita ligada</label>
+                <div class="campo"><label for="brilho">Brilho, em %</label><input class="mg-campo mg-campo--mono" id="brilho" name="brilho" type="number" min="1" max="100" step="1"></div>
+                <p class="mg-rotulo mg-rotulo--dica">O brilho muda na hora, sem reiniciar.</p>
+              </div>
+            </fieldset>
+          </div>
+          <p class="mg-rotulo mg-rotulo--erro" id="cErro" hidden></p>
+        </form>
+      </section>
+
+      <!-- ===== Registro ===== -->
+      <section id="registro" role="tabpanel" aria-labelledby="abaRegistro" hidden>
+        <div class="mg-barra-acoes">
+          <button type="button" class="mg-botao" id="btLimparRegistro">Limpar registro</button>
+          <span class="mg-espaco"></span>
+          <span class="mg-barra-acoes__contagem" id="regContagem">0 eventos</span>
+        </div>
+        <div class="conteudo">
+          <p class="mg-rotulo mg-rotulo--dica">Do mais novo para o mais antigo. Fica guardado na flash do MegCentral e sobrevive a reinícios: depois de uma queda, o motivo aparece aqui. Antes de o relógio acertar pela internet, a hora aparece como segundos desde que ligou (+12s).</p>
+          <pre class="registro" id="regTexto">Carregando</pre>
+        </div>
+      </section>
+    </div>
+
+    <button type="button" class="mg-acao-primaria" id="acao">
+      <svg class="mg-icone" id="acaoIcone" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+      <span id="acaoRotulo">Ligar PC</span>
+    </button>
+  </main>
+
+  <footer class="mg-rodape">
+    <span class="mg-rodape__estado"><span class="mg-rodape__ponto" id="rPonto"></span><span id="rEstado">Carregando estado</span></span>
+    <span class="mg-espaco"></span>
+    <span class="mg-rodape__contagem" id="rContagem"></span>
+    <span class="mg-rodape__versao" id="rVersao"></span>
+  </footer>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+/* ---- Ponte: fetch('/api/...') -> MQTT (pedido em <topico>/req, resposta em <topico>/resp/<id>) ---- */
+(function(){
+  var B={"host":"uf01a790.ala.eu-central-1.emqxsl.com","porta":8084,"caminho":"/mqtt","topico":"megcentral"};
+  var $=function(i){return document.getElementById(i)};
+  var cliente=null, cred=null, sessao=Math.random().toString(36).slice(2,10), seq=0, pendentes={}, online=null;
+  var prontoResolver, pronto=new Promise(function(r){prontoResolver=r});
+  var guardar=function(){try{return $('rLembrar').checked?localStorage:sessionStorage}catch(e){return null}};
+  try{var salvo=JSON.parse(localStorage.getItem('megcentral')||sessionStorage.getItem('megcentral')||'null')}catch(e){salvo=null}
+
+  function marcaOffline(){
+    var m=document.getElementById('tMarca');
+    if(m&&online===false){m.textContent='MegCentral offline';m.className='remoto__marca'}
+  }
+  function erro(t){$('rErro').textContent=t;$('rErro').hidden=!t;$('rConectar').disabled=false;$('rConectar').textContent='Conectar'}
+  function mostrarLogin(msg){$('remoto').hidden=false;erro(msg||'')}
+
+  function conectar(c){
+    if(cliente){try{cliente.end(true)}catch(e){}}
+    $('rConectar').disabled=true;$('rConectar').textContent='Conectando…';
+    cliente=mqtt.connect('wss://'+B.host+':'+B.porta+B.caminho,{username:c.bu,password:c.bs,clientId:'painel-'+sessao,reconnectPeriod:5000,connectTimeout:15000,clean:true});
+    cliente.on('connect',function(){
+      cliente.subscribe([B.topico+'/resp/+',B.topico+'/status'],{qos:0});
+      $('remoto').hidden=true;erro('');prontoResolver();
+    });
+    cliente.on('error',function(e){
+      var m=String(e&&e.message||e);
+      if(/auth|Not authorized|Bad user/i.test(m)){cliente.end(true);mostrarLogin('Usuário ou senha do broker recusados')}
+      else erro('Sem conexão com o broker: '+m);
+    });
+    cliente.on('message',function(topico,dados){
+      var txt=new TextDecoder().decode(dados);
+      if(topico===B.topico+'/status'){online=txt==='online';marcaOffline();return}
+      var id=topico.slice((B.topico+'/resp/').length),p=pendentes[id];
+      if(!p)return;
+      delete pendentes[id];clearTimeout(p.relogio);
+      var nl=txt.indexOf('\n'),status=parseInt(txt.slice(0,nl),10)||500,corpo=txt.slice(nl+1);
+      if(status===401&&p.op!=='ligar'){mostrarLogin('Usuário ou senha do painel incorretos')}
+      p.ok({ok:status<400,status:status,json:function(){return Promise.resolve(JSON.parse(corpo))},text:function(){return Promise.resolve(corpo)}});
+    });
+  }
+
+  $('remotoForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    cred={bu:$('rBrokerUsuario').value.trim(),bs:$('rBrokerSenha').value,pu:$('rPainelUsuario').value.trim(),ps:$('rPainelSenha').value};
+    try{localStorage.removeItem('megcentral');sessionStorage.removeItem('megcentral')}catch(e){}
+    var g=guardar();try{g&&g.setItem('megcentral',JSON.stringify(cred))}catch(e){}
+    if(cliente&&cliente.connected){$('remoto').hidden=true;erro('');prontoResolver();return}
+    conectar(cred);
+  });
+
+  var ROTAS={'GET /api/estado':'estado','GET /api/config':'config','POST /api/config':'config_salvar','POST /api/ligar':'ligar',
+             'POST /api/reiniciar':'reiniciar','GET /api/registro':'registro','POST /api/registro/limpar':'registro_limpar'};
+  window.fetch=function(url,opcoes){
+    opcoes=opcoes||{};
+    var metodo=(opcoes.method||'GET').toUpperCase(),caminho=String(url).split('?')[0],op=ROTAS[metodo+' '+caminho];
+    if(!op)return Promise.reject(new Error('Rota sem ponte: '+caminho));
+    return pronto.then(function(){
+      if(online===false)return Promise.reject(new Error('MegCentral offline'));
+      return new Promise(function(ok,falha){
+        var id=sessao+'_'+(++seq);
+        var corpo=opcoes.body?String(opcoes.body):'';
+        pendentes[id]={ok:ok,op:op,relogio:setTimeout(function(){delete pendentes[id];falha(new Error('Sem resposta do MegCentral'))},20000)};
+        cliente.publish(B.topico+'/req',[id,op,cred.pu,cred.ps,corpo].join('\n'),{qos:0});
+      });
+    });
+  };
+
+  if(salvo&&salvo.bu){
+    $('rBrokerUsuario').value=salvo.bu;$('rPainelUsuario').value=salvo.pu||'';
+    $('rLembrar').checked=!!localStorage.getItem('megcentral');
+    cred=salvo;$('remoto').hidden=true;conectar(cred);
+  }
+})();
+</script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var ICONE_LIGAR='<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>';
+var ICONE_SALVAR='<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>';
+var aba='painel', cfg=null, timer=null, ultimoEstado=null;
+
+function hora(){var d=new Date();return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function duracao(s){var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  if(d>0)return d+' d '+h+' h';if(h>0)return h+' h '+m+' min';return m+' min'}
+function rodape(tipo,texto){$('rPonto').className='mg-rodape__ponto'+(tipo?' mg-rodape__ponto--'+tipo:'');$('rEstado').textContent=texto}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- Retrato ---------- */
+var mq=window.matchMedia('(max-width: 899px), (max-aspect-ratio: 1/1)');
+function retrato(){$('acao').classList.toggle('mg-acao-primaria--retrato',mq.matches)}
+mq.addEventListener?mq.addEventListener('change',retrato):mq.addListener(retrato);retrato();
+
+/* ---------- Abas ---------- */
+var ABAS={painel:'abaPainel',config:'abaConfig',registro:'abaRegistro'};
+var ORDEM=['painel','config','registro'];
+var ICONE_ATUALIZAR='<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>';
+var ACAO={painel:[ICONE_LIGAR,'Ligar PC'],config:[ICONE_SALVAR,'Salvar configuração'],registro:[ICONE_ATUALIZAR,'Atualizar registro']};
+function trocarAba(nova){
+  aba=nova;
+  ORDEM.forEach(function(a){
+    $(ABAS[a]).setAttribute('aria-selected',a===nova);
+    $(ABAS[a]).tabIndex=a===nova?0:-1;
+    $(a).hidden=a!==nova;
+  });
+  $('acaoIcone').innerHTML=ACAO[nova][0];
+  $('acaoRotulo').textContent=ACAO[nova][1];
+  if(nova==='config'&&!cfg)carregarConfig();
+  if(nova==='registro')carregarRegistro();
+  atualizarAcao();
+}
+ORDEM.forEach(function(a){$(ABAS[a]).onclick=function(){trocarAba(a)}});
+document.querySelector('.mg-faixa-abas').addEventListener('keydown',function(e){
+  var i=ORDEM.indexOf(aba);
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=ORDEM[(i+(e.key==='ArrowRight'?1:ORDEM.length-1))%ORDEM.length];trocarAba(n);$(ABAS[n]).focus()}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();ORDEM.forEach(function(a){if(ABAS[a]===e.target.id)trocarAba(a)})}
+});
+
+/* ---------- Estado ---------- */
+var ROT={ok:'mg-rotulo--ok',falha:'mg-rotulo--erro',verificando:'mg-rotulo--aviso',desativado:'mg-rotulo--info',aguardando:'mg-rotulo--aviso'};
+var PONTO={ok:'ok',falha:'erro',verificando:'aviso',desativado:'',aguardando:'info'};
+function linha(item,estado,texto,detalhe){
+  return '<div class="mg-lista__item"><div class="mg-lista__texto"><span class="mg-lista__rotulo">'+esc(item)+'</span><span class="mg-lista__dica">'+esc(detalhe)+'</span></div><span class="estado"><span class="mg-rodape__ponto'+(PONTO[estado]?' mg-rodape__ponto--'+PONTO[estado]:'')+'"></span><span class="mg-rotulo '+ROT[estado]+'">'+esc(texto)+'</span></span></div>'}
+
+/* Montagem fisica: fita da esquerda (LED 8) para a direita (LED 1), depois o ESP32 */
+function desenharMontagem(leds){
+  var porPos={};leds.forEach(function(l,i){porPos[l.posicao!=null?l.posicao:i]=l});
+  var bolinha=function(l,extra){var c=l?l.cor:'apagado';return '<span class="led led--'+c+(l&&l.pisca?' led--pisca':'')+'"'+(extra||'')+'></span>'};
+  var fita='';
+  for(var p=8;p>=1;p--){var l=porPos[p];fita+='<span class="diagrama__led" title="'+p+' · '+esc(l?l.nome:'')+'">'+bolinha(l)+p+'</span>'}
+  var placa=porPos[0];
+  $('diagrama').innerHTML='<div class="diagrama__linha"><div class="diagrama__fita">'+fita+'</div><span class="diagrama__fio"></span>'+
+    '<div class="diagrama__placa" title="LED RGB da placa · '+esc(placa?placa.nome:'')+'">'+bolinha(placa)+'<b>ESP32</b></div></div>'+
+    '<div class="diagrama__legenda">← sequência: o LED 1 fica ao lado da placa e o 8 na ponta da fita</div>';
+}
+
+function desenharEstado(e){
+  if($('grupoAtalho'))$('grupoAtalho').hidden=e.atalho_disponivel===false;
+  ultimoEstado=e;
+  $('tContexto').textContent=e.dominio||e.ipv4;
+  $('tInfo').textContent=e.ipv6||e.ipv4;
+  var m=$('tMarca');
+  if(e.modo_ap){m.textContent='Modo de configuração';m.className='mg-barra-titulo__marca mg-barra-titulo__marca--aviso'}
+  else if(e.senha_resetada){m.textContent='Senha redefinida · trocar';m.className='mg-barra-titulo__marca mg-barra-titulo__marca--aviso'}
+  else{m.textContent='Sinal '+e.rssi+' dBm';m.className='mg-barra-titulo__marca'}
+  var pcEstado=e.pc.aguardando&&e.pc.estado!=='ok'?'aguardando':e.pc.estado;
+  // Detalhe de cada LED, além do texto que o MegCentral manda
+  var extra=[
+    'Ligado há '+duracao(e.uptime_s)+' · '+e.heap_livre+' B livres, maior bloco '+e.maior_bloco+' B'+(e.motivo_boot?' · último início: '+e.motivo_boot:''),
+    e.ipv4?e.ssid+' · '+e.ipv4:e.ssid,
+    '','',
+    e.ipv6||'',
+    '',
+    e.pc.ip,
+    e.pc.ipv6||''
+  ];
+  var placa='',fita='',nFita=0;
+  (e.leds||[]).forEach(function(l,i){
+    var pos=l.posicao!=null?l.posicao:i;
+    var grupo=l.grupo||(pos===0?'placa':'fita');
+    var det=[l.txt,extra[pos]].filter(Boolean).join(' · ');
+    var cor=l.cor==='arcoiris'?'Arco-íris':l.cor.charAt(0).toUpperCase()+l.cor.slice(1);
+    var rotulo=grupo==='placa'?'RGB · '+esc(l.nome):pos+' · '+esc(l.nome);
+    var item='<div class="mg-lista__item"><div class="mg-lista__texto"><span class="mg-lista__rotulo">'+rotulo+'</span><span class="mg-lista__dica">'+esc(det)+'</span></div>'+
+       '<span class="estado"><span class="led led--'+l.cor+(l.pisca?' led--pisca':'')+'" aria-hidden="true"></span><span class="mg-rotulo">'+esc(cor)+'</span></span></div>';
+    if(grupo==='placa')placa+=item;else{fita+=item;nFita++}
+  });
+  $('tabPlaca').innerHTML=placa;
+  desenharMontagem(e.leds||[]);
+  $('tabFita').innerHTML=fita;
+  $('pContagem').textContent=(placa?'1 + ':'')+nFita+' LEDs';
+  // Central de desenvolvimento: com o PC ligado, o Claude dele abre em claude.ai/code (Controle Remoto)
+  var pcLigado=e.pc.estado==='ok';
+  $('centralAbrir').hidden=!pcLigado;
+  $('centralTexto').textContent=pcLigado
+    ?'Computador ligado. As sessões do Claude neste computador abrem no navegador ou no aplicativo do celular, com as pastas originais.'
+    :(pcEstado==='aguardando'?'Computador ligando. O Claude fica disponível depois que o Windows entrar na conta.':'Ligar o computador para continuar o trabalho no Claude.');
+  $('rVersao').textContent='v'+e.versao;
+  $('rContagem').textContent='Atualizado às '+hora();
+  if(aba==='painel'){
+    if(e.pc.aguardando&&e.pc.estado!=='ok')rodape('info','Pacote mágico enviado · aguardando o computador');
+    else if(e.pc.estado==='ok')rodape('ok','Computador ligado em '+e.pc.ip);
+    else rodape(e.internet==='ok'?'ok':'aviso',e.internet==='ok'?'MegCentral em operação':'MegCentral sem acesso à internet');
+  }
+  atualizarAcao();
+}
+function buscarEstado(){
+  return fetch('/api/estado',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()})
+  .then(desenharEstado).catch(function(){rodape('erro','Sem resposta do MegCentral · nova tentativa em 4 s')});
+}
+function agendar(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)buscarEstado()},4000)}
+$('btAtualizar').onclick=buscarEstado;
+
+/* ---------- Configuracao ---------- */
+var CAMPOS=['ssid','wifi_senha','usuario','senha','mac','pc_ip','host_nome','host_dominio','atalho_porta','brilho','mqtt_host','mqtt_porta','mqtt_usuario','mqtt_senha','mqtt_topico'];
+var CAIXAS=['host_ativo','atalho_ativo','leds_ligados','mqtt_ativo'];
+var SEGREDOS=['wifi_senha','senha','mqtt_senha'];
+function urlAtalho(){
+  if(!$('atalho_ativo').checked){$('atalho_url').textContent='Atalho desativado';return}
+  var nome=$('host_nome').value.trim(),dominio=$('host_dominio').value.trim();
+  var host=$('host_ativo').checked&&dominio?(nome&&nome!=='@'?nome+'.':'')+dominio:(ultimoEstado&&ultimoEstado.ipv6?'['+ultimoEstado.ipv6+']':(ultimoEstado?ultimoEstado.ipv4:''));
+  var senha=$('senha').value?encodeURIComponent($('senha').value):'SENHA';
+  $('atalho_url').textContent='http://'+host+':'+$('atalho_porta').value+'/'+encodeURIComponent($('usuario').value.trim())+'-'+senha;
+}
+function preencher(c){
+  cfg=c;
+  $('ssid').value=c.ssid;$('usuario').value=c.usuario;$('mac').value=c.mac;$('pc_ip').value=c.pc_ip;
+  $('brilho').value=c.brilho;
+  $('wifi_senha').value='';$('senha').value='';
+  $('leds_ligados').checked=c.leds_ligados;
+  $('host_nome').value=c.host_nome||'';$('host_dominio').value=c.host_dominio||'';
+  $('host_ativo').checked=!!c.host_ativo;
+  $('atalho_ativo').checked=c.atalho_ativo;$('atalho_porta').value=c.atalho_porta;
+  $('mqtt_ativo').checked=!!c.mqtt_ativo;$('mqtt_host').value=c.mqtt_host||'';$('mqtt_porta').value=c.mqtt_porta||8883;
+  $('mqtt_usuario').value=c.mqtt_usuario||'';$('mqtt_topico').value=c.mqtt_topico||'megcentral';$('mqtt_senha').value='';
+  $('mqtt_senha').placeholder=c.mqtt_senha_definida?'Mantida se ficar em branco':'Senha da credencial no HiveMQ';
+  CAMPOS.forEach(function(id){$(id).removeAttribute('aria-invalid')});
+  $('cErro').hidden=true;contarAlteracoes();
+}
+function carregarConfig(){
+  return fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(preencher)
+  .catch(function(){rodape('erro','Configuração não carregada · sem resposta do MegCentral')});
+}
+function alteracoes(){
+  if(!cfg)return 0;var n=0;
+  ['ssid','usuario','mac','pc_ip','host_nome','host_dominio','mqtt_host','mqtt_usuario','mqtt_topico'].forEach(function(id){if($(id).value.trim()!==String(cfg[id]))n++});
+  if(String($('atalho_porta').value)!==String(cfg.atalho_porta))n++;
+  if(String($('brilho').value)!==String(cfg.brilho))n++;
+  if(String($('mqtt_porta').value)!==String(cfg.mqtt_porta))n++;
+  SEGREDOS.forEach(function(id){if($(id).value!=='')n++});
+  CAIXAS.forEach(function(id){if($(id).checked!==cfg[id])n++});
+  return n;
+}
+function contarAlteracoes(){
+  var n=alteracoes();urlAtalho();
+  $('cContagem').textContent=n+(n===1?' alteração':' alterações');
+  if(aba==='config')rodape(n?'aviso':'ok',n?'Alterações não salvas':'Configuração salva no MegCentral');
+  atualizarAcao();
+}
+$('form').addEventListener('input',contarAlteracoes);
+$('form').addEventListener('change',contarAlteracoes);
+$('form').addEventListener('submit',function(e){e.preventDefault();salvar()});
+$('btDescartar').onclick=function(){if(cfg)preencher(cfg)};
+
+function salvar(){
+  var dados=new URLSearchParams();
+  CAMPOS.forEach(function(id){dados.append(id,SEGREDOS.indexOf(id)>=0?$(id).value:$(id).value.trim())});
+  CAIXAS.forEach(function(id){dados.append(id,$(id).checked?'1':'0')});
+  CAMPOS.forEach(function(id){$(id).removeAttribute('aria-invalid')});
+  $('cErro').hidden=true;
+  $('acao').disabled=true;rodape('info','Salvando configuração');
+  fetch('/api/config',{method:'POST',body:dados}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  .then(function(res){
+    $('acao').disabled=false;
+    if(!res.ok){
+      if(res.j.campo&&$(res.j.campo)){$(res.j.campo).setAttribute('aria-invalid','true');$(res.j.campo).focus()}
+      $('cErro').textContent=res.j.erro;$('cErro').hidden=false;
+      rodape('erro',res.j.erro);return;
+    }
+    if(res.j.reiniciando){
+      rodape('aviso','Configuração salva · MegCentral reiniciando, a página recarrega em 15 s');
+      $('acao').disabled=true;setTimeout(function(){location.reload()},15000);return;
+    }
+    preencher(res.j.config);rodape('ok','Configuração salva às '+hora());buscarEstado();
+  }).catch(function(){$('acao').disabled=false;rodape('erro','Configuração não salva · sem resposta do MegCentral')});
+}
+$('btReiniciar').onclick=function(){
+  $('btReiniciar').disabled=true;rodape('aviso','MegCentral reiniciando · a página recarrega em 15 s');
+  fetch('/api/reiniciar',{method:'POST'}).finally(function(){setTimeout(function(){location.reload()},15000)});
+};
+
+/* ---------- Registro ---------- */
+function carregarRegistro(){
+  rodape('info','Carregando registro');
+  return fetch('/api/registro',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.text()})
+  .then(function(t){
+    var linhas=t.split('\n').filter(function(l){return l.trim()}).reverse();
+    $('regTexto').textContent=linhas.length?linhas.join('\n'):'Nenhum evento registrado';
+    $('regContagem').textContent=linhas.length+(linhas.length===1?' evento':' eventos');
+    rodape('ok','Registro atualizado às '+hora());
+  }).catch(function(){rodape('erro','Registro não carregado · sem resposta do MegCentral')});
+}
+$('btLimparRegistro').onclick=function(){
+  if(!confirm('Apagar todo o registro de eventos do MegCentral?'))return;
+  fetch('/api/registro/limpar',{method:'POST'}).then(carregarRegistro)
+  .catch(function(){rodape('erro','Registro não limpo · sem resposta do MegCentral')});
+};
+
+/* ---------- Acao primaria ---------- */
+function atualizarAcao(){
+  var b=$('acao');
+  if(aba==='config'){b.disabled=alteracoes()===0;return}
+  if(aba==='registro'){b.disabled=false;$('acaoRotulo').textContent='Atualizar registro';return}
+  b.disabled=!!(ultimoEstado&&ultimoEstado.pc.estado==='ok');
+  $('acaoRotulo').textContent=b.disabled?'PC ligado':'Ligar PC';
+}
+$('acao').onclick=function(){
+  if(aba==='config'){salvar();return}
+  if(aba==='registro'){carregarRegistro();return}
+  $('acao').disabled=true;rodape('info','Enviando pacote mágico');
+  fetch('/api/ligar',{method:'POST'}).then(function(r){if(!r.ok)throw r;return buscarEstado()})
+  .catch(function(){rodape('erro','Pacote não enviado · sem resposta do MegCentral')})
+  .finally(function(){atualizarAcao()});
+};
+
+buscarEstado();agendar();
+})();
+</script>
+</body>
+</html>
